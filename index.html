@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آکادمی روبیک آبی</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<!-- لودینگ در حال حل شدن روبیک -->
+<div id="loader">
+    <div class="loader-cube">
+        <div></div><div></div><div></div>
+        <div></div><div></div><div></div>
+        <div></div><div></div><div></div>
+    </div>
+    <p class="loading-text">در حال حل شدن...</p>
+</div>
+
+<header>
+    <h1>آکادمی روبیک آبی 💙</h1>
+    <p>آموزش آنلاین و حضوری در بهار، همدان و تیران</p>
+    
+    <!-- روبیک 3 بعدی متحرک -->
+    <div class="scene">
+        <div class="cube-3d">
+            <div class="face front"></div>
+            <div class="face back"></div>
+            <div class="face right"></div>
+            <div class="face left"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+        </div>
+    </div>
+</header>
+
+<section class="about">
+    <h2>درباره مربی</h2>
+    <p>
+    مربی نوجوان و با انگیزه ۱۵ ساله 💙  <br>
+    آموزش تخصصی روبیک از مبتدی تا حرفه‌ای  <br>
+    با روش ساده و سریع مخصوص کودکان و نوجوانان
+    </p>
+</section>
+
+<section class="classes">
+    <h2>ثبت نام کلاس</h2>
+    <form id="registerForm">
+        <input type="text" placeholder="نام هنرجو" required>
+        <input type="tel" placeholder="شماره تماس" required>
+        <select>
+            <option>حضوری - بهار</option>
+            <option>آنلاین</option>
+            <option>تیران</option>
+        </select>
+        <button type="submit">ثبت نام</button>
+    </form>
+</section>
+
+<section class="ai">
+    <h2>هوش مصنوعی روبیک 🤖</h2>
+    <textarea id="aiInput" placeholder="سوالت رو درباره روبیک بپرس (مثلا چطور رکورد بزنم؟)..."></textarea>
+    <button onclick="askAI()">پرسش</button>
+    <div id="aiResponse"></div>
+</section>
+
+<section class="chat">
+    <h2>چت آنلاین با مربی 💬</h2>
+    <div id="messages"></div>
+    <input type="text" id="msgInput" placeholder="پیام بنویس...">
+    <button onclick="sendMessage()">ارسال</button>
+</section>
+
+<footer>
+    <p>تماس: 09399480868</p>
+</footer>
+
+<!-- آیکون‌های شناور -->
+<div class="floating">
+    <a href="https://wa.me/989399480868" target="_blank" class="whatsapp">واتساپ</a>
+    <a href="https://rubika.ir/" class="rubika">روبیکا</a>
+    <a href="https://bale.ai/" class="bale">بله</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
