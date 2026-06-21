@@ -1,90 +1,558 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>آکادمی روبیک آبی</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLUE ROBIK | آکادمی روبیک امیرحسین یارعلی</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Tahoma', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
 
+        /* ===== LOADER ===== */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f2027;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .loader-cube {
+            width: 60px;
+            height: 60px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+        .loader-cube div {
+            animation: solveGrid 1.5s infinite ease-in-out alternate;
+        }
+        .loader-cube div:nth-child(1) { animation-delay: 0.1s; background: red; }
+        .loader-cube div:nth-child(2) { animation-delay: 0.2s; background: yellow; }
+        .loader-cube div:nth-child(3) { animation-delay: 0.3s; background: blue; }
+        .loader-cube div:nth-child(4) { animation-delay: 0.4s; background: white; }
+        .loader-cube div:nth-child(5) { animation-delay: 0.5s; background: orange; }
+        .loader-cube div:nth-child(6) { animation-delay: 0.6s; background: green; }
+        .loader-cube div:nth-child(7) { animation-delay: 0.7s; background: yellow; }
+        .loader-cube div:nth-child(8) { animation-delay: 0.8s; background: red; }
+        .loader-cube div:nth-child(9) { animation-delay: 0.9s; background: white; }
+        @keyframes solveGrid {
+            0% { transform: scale(1) rotateY(0deg); opacity: 0.5; }
+            100% { transform: scale(1.2) rotateY(180deg); opacity: 1; }
+        }
+        .loading-text {
+            margin-top: 20px;
+            color: #00c6ff;
+            font-weight: bold;
+            letter-spacing: 2px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #00c6ff;
+        }
+        nav .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #00c6ff;
+            text-shadow: 0 0 10px #00c6ff;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            position: relative;
+            transition: 0.3s;
+        }
+        nav a:hover {
+            color: #00c6ff;
+            text-shadow: 0 0 10px #00c6ff;
+        }
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0%;
+            height: 2px;
+            background: #00c6ff;
+            transition: 0.3s;
+        }
+        nav a:hover::after {
+            width: 100%;
+        }
+        .menu-toggle {
+            display: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: #00c6ff;
+        }
+
+        /* ===== 3D CUBE ===== */
+        .scene {
+            width: 100px;
+            height: 100px;
+            perspective: 600px;
+            margin: 30px auto;
+        }
+        .cube-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spinCube 8s infinite linear;
+        }
+        .face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 3px solid #111;
+            border-radius: 8px;
+            background-size: 33.33px 33.33px;
+            opacity: 0.9;
+        }
+        .front  { transform: rotateY(  0deg) translateZ(50px); background-color: #0051ba; }
+        .right  { transform: rotateY( 90deg) translateZ(50px); background-color: #C41E3A; }
+        .back   { transform: rotateY(180deg) translateZ(50px); background-color: #009E60; }
+        .left   { transform: rotateY(-90deg) translateZ(50px); background-color: #FF5800; }
+        .top    { transform: rotateX( 90deg) translateZ(50px); background-color: #ffffff; }
+        .bottom { transform: rotateX(-90deg) translateZ(50px); background-color: #FFD500; }
+        @keyframes spinCube {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+        }
+
+        /* ===== SECTIONS ===== */
+        section {
+            padding: 40px 20px;
+            margin: 30px auto;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 198, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 198, 255, 0.3);
+            transition: transform 0.3s;
+        }
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 198, 255, 0.4);
+        }
+        h2 {
+            color: #00c6ff;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00c6ff;
+        }
+        .hook-badge {
+            display: inline-block;
+            background: rgba(0, 198, 255, 0.2);
+            color: #00c6ff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            margin: 10px;
+            border: 1px solid #00c6ff;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ===== CARDS ===== */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00c6ff;
+            border-radius: 15px;
+            padding: 25px;
+            width: 220px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+        }
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #00c6ff;
+            border-color: white;
+        }
+        .card .emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        form input, form select, textarea {
+            display: block;
+            margin: 15px auto;
+            padding: 12px;
+            width: 85%;
+            border-radius: 8px;
+            border: 1px solid #00c6ff;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-family: 'Tahoma', sans-serif;
+        }
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.5);
+        }
+        button:hover {
+            background: white;
+            color: #0f2027;
+            transform: scale(1.1);
+            box-shadow: 0 0 25px #00c6ff;
+        }
+
+        /* ===== FLOATING CONTACT BUTTONS ===== */
+        .floating {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+        }
+        .floating a {
+            padding: 12px;
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+        }
+        .whatsapp { background: #25D366; }
+        .rubika { background: #e6007e; }
+        .bale { background: #00AEEF; }
+        .floating a:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 25px currentColor;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-top: 2px solid #00c6ff;
+            margin-top: 50px;
+            color: #aaa;
+        }
+
+        /* ===== BUBBLES ANIMATION ===== */
+        .bubble {
+            position: fixed;
+            bottom: -100px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(0,198,255,0.2));
+            border-radius: 50%;
+            animation: rise 10s infinite ease-in;
+            z-index: 0;
+            pointer-events: none;
+        }
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                text-align: center;
+                margin-top: 10px;
+            }
+            nav ul.active {
+                display: flex;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .card {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
 <body>
 
-<!-- لودینگ در حال حل شدن روبیک -->
-<div id="loader">
-    <div class="loader-cube">
-        <div></div><div></div><div></div>
-        <div></div><div></div><div></div>
-        <div></div><div></div><div></div>
-    </div>
-    <p class="loading-text">در حال حل شدن...</p>
-</div>
-
-<header>
-    <h1>آکادمی روبیک آبی 💙</h1>
-    <p>آموزش آنلاین و حضوری در بهار، همدان و تیران</p>
-    
-    <!-- روبیک 3 بعدی متحرک -->
-    <div class="scene">
-        <div class="cube-3d">
-            <div class="face front"></div>
-            <div class="face back"></div>
-            <div class="face right"></div>
-            <div class="face left"></div>
-            <div class="face top"></div>
-            <div class="face bottom"></div>
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="loader-cube">
+            <div></div><div></div><div></div>
+            <div></div><div></div><div></div>
+            <div></div><div></div><div></div>
         </div>
+        <p class="loading-text">در حال حل شدن...</p>
     </div>
-</header>
 
-<section class="about">
-    <h2>درباره مربی</h2>
-    <p>
-    مربی نوجوان و با انگیزه ۱۵ ساله 💙  <br>
-    آموزش تخصصی روبیک از مبتدی تا حرفه‌ای  <br>
-    با روش ساده و سریع مخصوص کودکان و نوجوانان
-    </p>
-</section>
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">BLUE ROBIK</div>
+        <div class="menu-toggle" onclick="document.querySelector('nav ul').classList.toggle('active')">☰</div>
+        <ul>
+            <li><a href="#home">خانه</a></li>
+            <li><a href="#about">درباره مربی</a></li>
+            <li><a href="#benefits">مزایا</a></li>
+            <li><a href="#register">ثبت نام</a></li>
+            <li><a href="#ai">هوش مصنوعی</a></li>
+            <li><a href="#contact">تماس</a></li>
+        </ul>
+    </nav>
 
-<section class="classes">
-    <h2>ثبت نام کلاس</h2>
-    <form id="registerForm">
-        <input type="text" placeholder="نام هنرجو" required>
-        <input type="tel" placeholder="شماره تماس" required>
-        <select>
-            <option>حضوری - بهار</option>
-            <option>آنلاین</option>
-            <option>تیران</option>
-        </select>
-        <button type="submit">ثبت نام</button>
-    </form>
-</section>
+    <!-- HERO / HOME -->
+    <header id="home" style="padding: 60px 20px 30px;">
+        <div class="scene">
+            <div class="cube-3d">
+                <div class="face front"></div>
+                <div class="face back"></div>
+                <div class="face right"></div>
+                <div class="face left"></div>
+                <div class="face top"></div>
+                <div class="face bottom"></div>
+            </div>
+        </div>
+        <h1 style="font-size: 3em; color: #00c6ff; text-shadow: 0 0 20px #00c6ff;">BLUE ROBIK</h1>
+        <p style="font-size: 1.5em; margin-top: 10px;">آکادمی تخصصی روبیک <strong>امیرحسین یارعلی</strong></p>
+        <div style="margin-top: 20px;">
+            <span class="hook-badge">🥇 نفر اول مسابقات شهرستان بهار</span>
+            <span class="hook-badge">🏆 قهرمان استانی</span>
+            <span class="hook-badge">🇮🇷 در مسیر عضویت تیم ملی</span>
+        </div>
+        <p style="margin-top: 20px; max-width: 600px; margin-left: auto; margin-right: auto; font-size: 1.1em;">
+            آموزش آنلاین و حضوری در <strong>شهرستان بهار، استان همدان</strong> – زیر نظر مربی ۱۵ ساله‌ای که دوره‌های پیشرفته را نزد مربیان بزرگ دنیا گذرانده و کارگاه‌های موفق در مدارس برگزار کرده است.
+        </p>
+        <a href="#register" style="display: inline-block; margin-top: 25px; background: #00c6ff; color: #0f2027; padding: 15px 40px; border-radius: 30px; font-weight: bold; text-decoration: none; box-shadow: 0 0 20px #00c6ff;">همین حالا شروع کن!</a>
+    </header>
 
-<section class="ai">
-    <h2>هوش مصنوعی روبیک 🤖</h2>
-    <textarea id="aiInput" placeholder="سوالت رو درباره روبیک بپرس (مثلا چطور رکورد بزنم؟)..."></textarea>
-    <button onclick="askAI()">پرسش</button>
-    <div id="aiResponse"></div>
-</section>
+    <!-- ABOUT COACH -->
+    <section id="about">
+        <h2>🧑‍🏫 چرا امیرحسین یارعلی؟</h2>
+        <p style="font-size: 1.3em; margin-bottom: 25px;">
+            یک نوجوان باهوش ۱۵ ساله که روبیک را نه فقط به عنوان یک سرگرمی، بلکه به چشم یک <strong>ورزش ذهنی</strong> زندگی می‌کند.
+        </p>
+        <div style="text-align: right; max-width: 600px; margin: auto; line-height: 2;">
+            <p>✅ رتبه اول <strong>مسابقات شهرستان بهار</strong></p>
+            <p>✅ قهرمان <strong>مسابقات استانی</strong></p>
+            <p>✅ گذراندن دوره‌های حرفه‌ای نزد <strong>مربیان بین‌المللی</strong> (آنلاین)</p>
+            <p>✅ برگزارکننده کارگاه‌های آموزشی روبیک در <strong>مدارس استان همدان</strong></p>
+            <p>✅ در مسیر عضویت <strong>تیم ملی روبیک</strong> ایران</p>
+        </div>
+        <p style="margin-top: 25px; font-style: italic; color: #00c6ff;">"هر مکعب داستان یک قهرمان دارد – شاید قهرمان بعدی فرزند شما باشد."</p>
+    </section>
 
-<section class="chat">
-    <h2>چت آنلاین با مربی 💬</h2>
-    <div id="messages"></div>
-    <input type="text" id="msgInput" placeholder="پیام بنویس...">
-    <button onclick="sendMessage()">ارسال</button>
-</section>
+    <!-- BENEFITS (HOOKS) -->
+    <section id="benefits">
+        <h2>🧠 چرا روبیک برای همه؟</h2>
+        <div class="card-container">
+            <div class="card">
+                <div class="emoji">🧠</div>
+                <h3>تقویت حافظه</h3>
+                <p>حرکات الگوریتمی، حافظه کوتاه‌مدت و بلندمدت را به شدت فعال می‌کنند.</p>
+            </div>
+            <div class="card">
+                <div class="emoji">⏳</div>
+                <h3>پیشگیری از آلزایمر</h3>
+                <p>ذهن را جوان نگه می‌دارد؛ مناسب سالمندان عزیز برای فعال نگه داشتن مغز.</p>
+            </div>
+            <div class="card">
+                <div class="emoji">🏡</div>
+                <h3>سرگرمی در خانه</h3>
+                <p>اوقات فراغت را به چالش شیرین تبدیل کنید، چه برای کودکان، چه بزرگسالان.</p>
+            </div>
+            <div class="card">
+                <div class="emoji">💼</div>
+                <h3>کاهش استرس کار</h3>
+                <p>چرخاندن روبیک در زمان استراحت، تمرکز و آرامش ذهنی را برمی‌گرداند.</p>
+            </div>
+        </div>
+        <p style="margin-top: 30px; font-size: 1.2em;">
+            روبیک فقط یک اسباب‌بازی نیست – یک <strong>ابزار علمی</strong> برای سلامت مغز در هر سنی!
+        </p>
+    </section>
 
-<footer>
-    <p>تماس: 09399480868</p>
-</footer>
+    <!-- REGISTRATION -->
+    <section id="register">
+        <h2>📝 ثبت‌نام در کلاس‌ها</h2>
+        <form id="registerForm">
+            <input type="text" placeholder="نام هنرجو" required>
+            <input type="tel" placeholder="شماره تماس" required>
+            <select required>
+                <option value="">-- نوع کلاس --</option>
+                <option>حضوری - بهار (همدان)</option>
+                <option>آنلاین (سراسر کشور)</option>
+                <option>کارگاه مدرسه</option>
+            </select>
+            <button type="submit">ثبت‌نام رایگان اولیه</button>
+        </form>
+        <p style="margin-top: 15px; font-size: 0.9em;">پس از ثبت‌نام، مربی شخصاً برای هماهنگی تماس می‌گیرد.</p>
+    </section>
 
-<!-- آیکون‌های شناور -->
-<div class="floating">
-    <a href="https://wa.me/989399480868" target="_blank" class="whatsapp">واتساپ</a>
-    <a href="https://rubika.ir/" class="rubika">روبیکا</a>
-    <a href="https://bale.ai/" class="bale">بله</a>
-</div>
+    <!-- AI ASSISTANT -->
+    <section id="ai">
+        <h2>🤖 از هوش مصنوعی روبیک بپرس</h2>
+        <textarea id="aiInput" rows="3" placeholder="هر سوالی در مورد روبیک داری..."></textarea>
+        <button onclick="askAI()">بپرس</button>
+        <div id="aiResponse" style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.5); border-radius: 10px; min-height: 50px; text-align: right;"></div>
+    </section>
 
-<script src="script.js"></script>
+    <!-- CHAT WITH COACH (Demo) -->
+    <section id="contact">
+        <h2>💬 پیام به مربی</h2>
+        <div id="messages" style="height: 200px; overflow-y: auto; background: rgba(0,0,0,0.6); border-radius: 10px; padding: 10px; margin-bottom: 15px; text-align: right;"></div>
+        <input type="text" id="msgInput" placeholder="پیامت رو اینجا بنویس..." style="width: 75%; display: inline-block;">
+        <button onclick="sendMessage()">ارسال</button>
+        <p style="margin-top: 10px; color: #00c6ff;">📞 یا مستقیم تماس بگیر: <strong>09399480868</strong></p>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p style="font-size: 1.5em; color: #00c6ff;">BLUE ROBIK</p>
+        <p>آکادمی تخصصی روبیک | مربی: امیرحسین یارعلی</p>
+        <p>شهرستان بهار، استان همدان | آموزش آنلاین و حضوری</p>
+        <p style="margin-top: 15px;">تماس: <strong>09399480868</strong> | کلیه حقوق محفوظ است.</p>
+    </footer>
+
+    <!-- FLOATING CONTACT BUTTONS -->
+    <div class="floating">
+        <a href="https://wa.me/989399480868" class="whatsapp" target="_blank" title="واتساپ">📱</a>
+        <a href="https://rubika.ir/joinc/BCIRHchc0EKNWGfYOdrYc0Lh0Xo" class="rubika" target="_blank" title="روبیکا">💬</a>
+        <a href="https://bale.ai/invite/your_invite_link" class="bale" target="_blank" title="بله">🟦</a>
+    </div>
+
+    <!-- BUBBLES GENERATOR -->
+    <script>
+        // ===== LOADER =====
+        window.onload = function() {
+            setTimeout(function() {
+                document.getElementById("loader").style.display = "none";
+            }, 3000);
+        }
+
+        // ===== AI ASSISTANT =====
+        async function askAI() {
+            const input = document.getElementById("aiInput").value;
+            const responseBox = document.getElementById("aiResponse");
+            if(!input) {
+                responseBox.innerHTML = "اول سوالت رو بنویس! 💙";
+                return;
+            }
+            responseBox.innerHTML = "🤖 در حال فکر کردن و حل روبیک...";
+            try {
+                const prompt = `تو یک دستیار هوشمند و مهربان برای آکادمی آموزش روبیک BLUE ROBIK هستی. به این سوال به فارسی، کوتاه و صمیمی جواب بده: ${input}`;
+                const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+                const data = await res.text();
+                responseBox.innerHTML = data;
+            } catch (error) {
+                responseBox.innerHTML = "ارتباط با هوش مصنوعی قطع شد! اینترنت خود را بررسی کنید.";
+            }
+        }
+
+        // ===== CHAT DEMO =====
+        async function sendMessage() {
+            const input = document.getElementById("msgInput");
+            const text = input.value;
+            if(!text) return;
+            const box = document.getElementById("messages");
+            box.innerHTML += `<p style="background:#00c6ff; color:#000; padding:8px; border-radius:5px; margin:5px; text-align:right;">شما: ${text}</p>`;
+            input.value = "";
+            setTimeout(() => {
+                box.innerHTML += `<p style="background:#222; color:#fff; padding:8px; border-radius:5px; margin:5px; text-align:left;">مربی: پیامت رسید، به زودی جواب میدم 💙</p>`;
+                box.scrollTop = box.scrollHeight;
+            }, 1500);
+        }
+
+        // ===== FLOATING BUBBLES =====
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 30 + 15;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.animationDuration = Math.random() * 10 + 10 + 's';
+            bubble.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(bubble);
+            setTimeout(() => {
+                bubble.remove();
+            }, 20000);
+        }
+        setInterval(createBubble, 800);
+        for(let i=0; i<10; i++) createBubble(); // initial bubbles
+
+        // ===== REGISTRATION FORM (demo alert) =====
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ ثبت‌نام شما با موفقیت انجام شد!\nبه زودی مربی تماس خواهد گرفت.');
+        });
+    </script>
 </body>
 </html>
